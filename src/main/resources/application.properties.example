@@ -1,0 +1,25 @@
+spring.application.name=demo
+
+# MongoDB
+spring.mongodb.uri=mongodb://localhost:27017/course_registration
+spring.mongodb.database=course_registration
+spring.data.mongodb.auto-index-creation=true
+
+# Thymeleaf
+spring.thymeleaf.cache=false
+
+# Google OAuth2 Login (optional)
+# Set environment variables instead of committing secrets:
+#   GOOGLE_CLIENT_ID=...
+#   GOOGLE_CLIENT_SECRET=...
+# Redirect URI to add in Google Cloud Console:
+#   http://localhost:8080/login/oauth2/code/google
+spring.security.oauth2.client.registration.google.client-id=${GOOGLE_CLIENT_ID:}
+spring.security.oauth2.client.registration.google.client-secret=${GOOGLE_CLIENT_SECRET:}
+spring.security.oauth2.client.registration.google.scope=openid,profile,email
+
+# Debug (optional)
+logging.level.org.springframework.security=INFO
+
+# Write logs to file for easier debugging (local)
+logging.file.name=logs/app.log

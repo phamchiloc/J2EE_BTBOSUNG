@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation - E-Commerce Shop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <a th:href="@{/products}" class="logo">
+                    <span th:text="${siteName}">E-Commerce Shop</span>
+                </a>
+                
+                <div class="nav-links">
+                    <a th:href="@{/products}">Products</a>
+                    <a th:href="@{/cart}" class="cart-link">
+                        🛒 Cart
+                    </a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/products}">Admin</a>
+                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+                    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-secondary">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Success Message -->
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+            <div class="order-success">
+                <div class="success-icon">✓</div>
+                <h1 class="success-title">Order Placed Successfully!</h1>
+                <p class="success-message">Thank you for your order, <span th:text="${order.customerName}">Customer</span>!</p>
+            </div>
+
+            <!-- Order Details -->
+            <div class="order-details-card">
+                <h2>Order Details</h2>
+                
+                <div class="order-info-grid">
+                    <div class="order-info-item">
+                        <strong>Order ID:</strong>
+                        <span th:text="${'#ORD-' + order.id}">#ORD-1</span>
+                    </div>
+                    <div class="order-info-item">
+                        <strong>Order Date:</strong>
+                        <span th:text="${#temporals.format(order.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                    </div>
+                    <div class="order-info-item">
+                        <strong>Status:</strong>
+                        <span class="order-status" th:text="${order.status}">PENDING</span>
+                    </div>
+                </div>
+
+                <div class="order-customer-info">
+                    <h3>Customer Information</h3>
+                    <p><strong>Name:</strong> <span th:text="${order.customerName}">Name</span></p>
+                    <p><strong>Email:</strong> <span th:text="${order.customerEmail}">Email</span></p>
+                    <p><strong>Phone:</strong> <span th:text="${order.customerPhone}">Phone</span></p>
+                    <p><strong>Address:</strong> <span th:text="${order.address}">Address</span></p>
+                </div>
+
+                <!-- Order Items Table -->
+                <h3>Order Items</h3>
+                <table class="order-items-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="detail : ${order.orderDetails}">
+                            <td th:text="${detail.productName}">Product Name</td>
+                            <td th:text="${'$' + detail.unitPrice}">$0.00</td>
+                            <td th:text="${detail.quantity}">1</td>
+                            <td th:text="${'$' + detail.subtotal}">$0.00</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="total-label"><strong>Total Amount:</strong></td>
+                            <td class="total-amount" th:text="${'$' + order.totalAmount}">$0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="order-actions">
+                <a th:href="@{/products}" class="btn btn-primary">Continue Shopping</a>
+                <a th:href="@{/products}" class="btn btn-secondary">View Products</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 <span th:text="${siteName}">E-Commerce Shop</span>. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

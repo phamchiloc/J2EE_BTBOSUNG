@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - E-Commerce Shop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="main-content">
+    <div class="container" style="max-width: 460px; padding-top: 60px;">
+        <h1 class="page-title">Dang nhap</h1>
+
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/login}" method="post" class="checkout-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/products}" class="btn btn-secondary">Quay lai</a>
+                <button type="submit" class="btn btn-primary">Dang nhap</button>
+            </div>
+        </form>
+
+        <div style="margin-top: 16px; font-size: 14px;">
+            <p><strong>Tai khoan demo:</strong></p>
+            <p>Admin: admin / admin123</p>
+            <p>User: user / user123</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

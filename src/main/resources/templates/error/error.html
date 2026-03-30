@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - E-Commerce Shop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <a th:href="@{/products}" class="logo">
+                    <span th:text="${siteName}">E-Commerce Shop</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="error-page">
+                <h1 class="error-code">!</h1>
+                <h2 class="error-title">Something Went Wrong</h2>
+                <p class="error-message" th:text="${errorMessage}">An unexpected error occurred.</p>
+                <a th:href="@{/products}" class="btn btn-primary">Go Home</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 <span th:text="${siteName}">E-Commerce Shop</span>. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

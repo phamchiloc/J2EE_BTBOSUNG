@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} ?: 'E-Commerce Shop'">E-Commerce Shop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <a th:href="@{/products}" class="logo">
+                    <span th:text="${siteName}">E-Commerce Shop</span>
+                </a>
+                
+                <div class="nav-links">
+                    <a th:href="@{/products}">Products</a>
+                    <a th:href="@{/cart}" class="cart-link">
+                        🛒 Cart
+                        <span class="cart-badge" th:if="${cartCount != null and cartCount > 0}" 
+                              th:text="${cartCount}">0</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Flash Messages -->
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            
+            <!-- Page Content -->
+            <th:block th:replace="${content}"></th:block>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 <span th:text="${siteName}">E-Commerce Shop</span>. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

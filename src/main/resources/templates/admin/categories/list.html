@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Categories</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="main-content">
+    <div class="container">
+        <h1 class="page-title">Admin - Category CRUD</h1>
+
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+        <div class="form-actions" style="margin-bottom: 20px;">
+            <a th:href="@{/admin/products}" class="btn btn-secondary">Quan ly Product</a>
+            <a th:href="@{/admin/categories/new}" class="btn btn-primary">Them Category</a>
+            <a th:href="@{/products}" class="btn btn-secondary">Ra trang san pham</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <button type="submit" class="btn btn-danger">Dang xuat</button>
+            </form>
+        </div>
+
+        <table class="cart-table">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${categories}">
+                <td th:text="${c.name}">Name</td>
+                <td th:text="${c.description}">Description</td>
+                <td>
+                    <a class="btn btn-update" th:href="@{/admin/categories/{id}/edit(id=${c.id})}">Sua</a>
+                    <form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-remove" onclick="return confirm('Xoa category nay?');">Xoa</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

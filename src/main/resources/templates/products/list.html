@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - E-Commerce Shop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <a th:href="@{/products}" class="logo">
+                    <span th:text="${siteName}">E-Commerce Shop</span>
+                </a>
+                
+                <div class="nav-links">
+                    <a th:href="@{/products}">Products</a>
+                    <a th:href="@{/cart}" class="cart-link">
+                        🛒 Cart
+                        <span class="cart-badge" th:if="${cartCount != null and cartCount > 0}" 
+                              th:text="${cartCount}">0</span>
+                    </a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/products}">Admin</a>
+                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+                    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-secondary">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Flash Messages -->
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <!-- Page Title -->
+            <h1 class="page-title">Our Products</h1>
+
+            <!-- Search and Filter Section -->
+            <div class="filter-section">
+                <form th:action="@{/products}" method="get" class="filter-form">
+                    <!-- Search Input -->
+                    <div class="form-group">
+                        <label for="keyword">Search:</label>
+                        <input type="text" id="keyword" name="keyword" 
+                               th:value="${currentKeyword}" 
+                               placeholder="Search products...">
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="form-group">
+                        <label for="category">Category:</label>
+                        <select id="category" name="category">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}" 
+                                    th:value="${cat.id}" 
+                                    th:text="${cat.name}"
+                                    th:selected="${currentCategory} == ${cat.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Sort Options -->
+                    <div class="form-group">
+                        <label for="sort">Sort By:</label>
+                        <select id="sort" name="sort">
+                            <option value="price" th:selected="${currentSort} == 'price'">Price</option>
+                            <option value="name" th:selected="${currentSort} == 'name'">Name</option>
+                            <option value="id" th:selected="${currentSort} == 'id'">Newest</option>
+                        </select>
+                    </div>
+
+                    <!-- Direction -->
+                    <div class="form-group">
+                        <label for="direction">Order:</label>
+                        <select id="direction" name="direction">
+                            <option value="asc" th:selected="${currentDirection} == 'asc'">Ascending</option>
+                            <option value="desc" th:selected="${currentDirection} == 'desc'">Descending</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/products}" class="btn btn-secondary">Reset</a>
+                </form>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid">
+                <div th:if="${#lists.isEmpty(products)}" class="no-products">
+                    <p>No products found.</p>
+                </div>
+
+                <div th:each="product : ${products}" class="product-card">
+                    <div class="product-image">
+                        <img th:src="${product.imageUrl} ?: @{{/images/placeholder.png}}" 
+                             th:alt="${product.name}"
+                             onerror="this.src='/images/placeholder.png'">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name" th:text="${product.name}">Product Name</h3>
+                        <p class="product-category" th:text="${categoryMap[product.categoryId]}">Category</p>
+                        <p class="product-price" th:text="${'$' + product.price}">$0.00</p>
+                        <p class="product-description" th:text="${#strings.abbreviate(product.description, 100)}">Description</p>
+                        
+                        <!-- Add to Cart Form -->
+                        <form th:action="@{/cart/add}" method="post" class="add-to-cart-form">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <div class="quantity-selector">
+                                <label for="quantity">Qty:</label>
+                                <input type="number" id="quantity" name="quantity" 
+                                       value="1" min="1" max="99" class="quantity-input">
+                            </div>
+                            <button type="submit" class="btn btn-add-to-cart">Add to Cart</button>
+                        </form>
+                        
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-view">View Details</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${page.totalPages > 1}" class="pagination">
+                <div class="pagination-info">
+                    Showing <span th:text="${pageStart}">1</span> - 
+                    <span th:text="${pageEnd}">5</span> 
+                    of <span th:text="${page.totalElements}">0</span> products
+                </div>
+
+                <div class="pagination-buttons">
+                    <!-- Previous Button -->
+                    <a th:if="${!page.isFirst()}" 
+                       th:href="@{/products(page=${page.number - 1}, size=${page.size}, keyword=${currentKeyword}, category=${currentCategory}, sort=${currentSort}, direction=${currentDirection})}"
+                       class="btn btn-pagination">
+                        ← Previous
+                    </a>
+                    <span th:if="${page.isFirst()}" class="btn btn-pagination disabled">← Previous</span>
+
+                    <!-- Page Numbers -->
+                    <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+                        <a th:if="${i != page.number}" 
+                           th:href="@{/products(page=${i}, size=${page.size}, keyword=${currentKeyword}, category=${currentCategory}, sort=${currentSort}, direction=${currentDirection})}"
+                           th:text="${i + 1}"
+                           class="btn btn-pagination btn-page">
+                        </a>
+                        <span th:if="${i == page.number}" 
+                              th:text="${i + 1}"
+                              class="btn btn-pagination btn-page active">
+                        </span>
+                    </span>
+
+                    <!-- Next Button -->
+                    <a th:if="${!page.isLast()}" 
+                       th:href="@{/products(page=${page.number + 1}, size=${page.size}, keyword=${currentKeyword}, category=${currentCategory}, sort=${currentSort}, direction=${currentDirection})}"
+                       class="btn btn-pagination">
+                        Next →
+                    </a>
+                    <span th:if="${page.isLast()}" class="btn btn-pagination disabled">Next →</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 <span th:text="${siteName}">E-Commerce Shop</span>. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
